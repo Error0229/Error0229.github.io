@@ -6,6 +6,8 @@
 (function () {
   'use strict';
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   // ==========================================================================
   // Cycling Typing Animation with Delete Effect (Hero + Browser Tab)
   // ==========================================================================
@@ -13,7 +15,7 @@
   const namesToCycle = ['Error0229', 'Cato Lin', 'Yi-Ting Lin'];
   const titleSuffix = ' | me';
   let nameIndex = 0;
-  let charIndex = 0;
+  let charIndex = namesToCycle[0].length; // The page ships with this name shown
   let isDeleting = false;
   const typeSpeed = 100;
   const deleteSpeed = 60;
@@ -21,6 +23,18 @@
   const pauseBeforeType = 500;
 
   function typeAnimation() {
+    // Hold still on the full name, and pick up again if the setting changes.
+    if (reducedMotion.matches) {
+      const name = namesToCycle[namesToCycle.length - 1];
+      typingText.textContent = name;
+      document.title = name + titleSuffix;
+      nameIndex = namesToCycle.length - 1;
+      charIndex = name.length;
+      isDeleting = false;
+      reducedMotion.addEventListener('change', typeAnimation, { once: true });
+      return;
+    }
+
     const currentName = namesToCycle[nameIndex];
 
     if (!isDeleting) {
@@ -55,100 +69,164 @@
     }
   }
 
-  // Start typing after a short delay
-  setTimeout(typeAnimation, 500);
+  typeAnimation();
+
+  // Items rise into place one after another.
+  function enterInTurn(items, step) {
+    if (reducedMotion.matches) return;
+    items.forEach((item, index) => item.animate(
+      [{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }],
+      { duration: 280, delay: Math.min(index, 9) * step, easing: 'ease-out', fill: 'backwards' }
+    ));
+  }
 
   // ==========================================================================
-  // Project Filter
+  // Projects (from js/projects.js)
   // ==========================================================================
-  const filterTabs = document.querySelectorAll('.filter-tab');
-  const projectCards = document.querySelectorAll('.project-card');
-  const projectsGrid = document.querySelector('.projects-grid');
+  // What I typed is set in handwriting, what AI typed in code type.
+  const madeNames = {
+    hand: '<span class="by-hand">Hand-coded</span>',
+    assisted: 'AI-<span class="by-hand">assisted</span>',
+    built: 'AI-built'
+  };
 
-  filterTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      // Update active tab
-      filterTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
+  const escapeHtml = text => text.replace(/[&<>"]/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const madeLabel = p => `<span class="made">${madeNames[p.made]}</span>`;
+  const coverImage = (p, attributes) =>
+    `<img class="cover" src="images/projects/${p.cover}.webp" width="1200" height="675" ${attributes}>`;
+  const openButton = p =>
+    `<button type="button" class="project-open" aria-haspopup="dialog" data-project="${p.id}">${escapeHtml(p.name)}</button>`;
+  const sourceLink = p =>
+    `<a class="source-link" href="${p.source}" target="_blank" rel="noopener">Source<span class="visually-hidden"> of ${escapeHtml(p.name)}</span> ↗</a>`;
 
-      // Filter cards
-      const filter = tab.dataset.filter;
-      projectsGrid.classList.add('filter-active');
+  const cardHtml = p => `
+    <article class="project project-card" data-id="${p.id}" data-category="${p.category}">
+      ${coverImage(p, 'alt="" loading="lazy" decoding="async"')}
+      <div class="card-body">
+        <div class="card-head">
+          <h3 class="project-title">${openButton(p)}</h3>
+          <span class="project-year"><span class="category-dot" aria-hidden="true"></span>${p.year}</span>
+        </div>
+        <p class="project-summary">${escapeHtml(p.summary)}</p>
+        <div class="card-foot">${madeLabel(p)}${sourceLink(p)}</div>
+      </div>
+    </article>`;
 
-      projectCards.forEach(card => {
-        const category = card.dataset.category;
-        const shouldShow = filter === 'all' || category === filter;
-        const wasHidden = card.classList.contains('hidden');
+  const dialogHtml = p => `
+    <div class="dialog-panel">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close">×</button>
+      </form>
+      ${coverImage(p, `alt="${escapeHtml(p.alt)}"`)}
+      <div class="dialog-body">
+        <div class="project-meta"><span class="project-year">${p.year}</span>${madeLabel(p)}</div>
+        <h2 class="dialog-title" id="dialog-title">${escapeHtml(p.name)}</h2>
+        <p class="dialog-about">${escapeHtml(p.about)}</p>
+        <dl class="facts">
+          ${p.facts.map(([label, value]) =>
+            `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
+        </dl>
+        <div class="dialog-links">
+          ${p.live ? `<a class="btn btn--primary" href="${p.live}" target="_blank" rel="noopener">${p.liveLabel || 'Open site'} ↗</a>` : ''}
+          <a class="btn btn--secondary" href="${p.source}" target="_blank" rel="noopener">Source code ↗</a>
+        </div>
+      </div>
+    </div>`;
 
-        card.classList.remove('filter-enter');
+  const projects = window.PROJECTS;
+  const browser = document.getElementById('project-browser');
+  const dialog = document.getElementById('project-dialog');
 
-        if (shouldShow) {
-          // Apply the entrance state while the card is still hidden so it
-          // cannot flash at full opacity before the animation begins.
-          if (wasHidden) {
-            card.classList.add('filter-enter');
-            card.addEventListener(
-              'animationend',
-              () => card.classList.remove('filter-enter'),
-              { once: true }
-            );
-          }
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
+  const grid = document.getElementById('projects-grid');
+  grid.innerHTML = projects.map(cardHtml).join('');
+  browser.hidden = false;
+
+  // --- Category filter ---
+  const filterTabs = document.getElementById('filter-tabs');
+  const cards = [...grid.children];
+
+  filterTabs.addEventListener('click', e => {
+    const tab = e.target.closest('.filter-tab');
+    if (!tab || tab.getAttribute('aria-pressed') === 'true') return;
+
+    const filter = tab.dataset.filter;
+    filterTabs.querySelectorAll('.filter-tab').forEach(other =>
+      other.setAttribute('aria-pressed', other === tab));
+    // Only the full list opens with the wide first card.
+    grid.classList.toggle('is-filtered', filter !== 'all');
+
+    cards.forEach(card => {
+      card.hidden = filter !== 'all' && card.dataset.category !== filter;
+      // Filtering takes over from the scroll reveal.
+      if (revealObserver) revealObserver.unobserve(card);
+      card.classList.remove('reveal', 'is-visible');
+    });
+
+    const shown = cards.filter(card => !card.hidden);
+    document.getElementById('filter-status').textContent =
+      `${shown.length} projects shown`;
+    enterInTurn(shown, 40);
+  });
+
+  // --- Details ---
+  browser.addEventListener('click', e => {
+    const button = e.target.closest('.project-open');
+    if (!button) return;
+    dialog.innerHTML = dialogHtml(projects.find(p => p.id === button.dataset.project));
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+
+  // The panel fills the dialog, so a press on the dialog itself is the backdrop.
+  dialog.addEventListener('mousedown', e => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  // ==========================================================================
+  // Scroll Reveal
+  // ==========================================================================
+  let revealObserver = null;
+
+  if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+    revealObserver = new IntersectionObserver((entries, observer) => {
+      entries
+        .filter(entry => entry.isIntersecting)
+        .forEach((entry, index) => {
+          // Items that arrive together follow one another in.
+          entry.target.style.setProperty('--reveal-delay', `${Math.min(index, 6) * 60}ms`);
+          entry.target.classList.add('is-visible');
+          enterInTurn(entry.target.querySelectorAll('.chip, .cert-item'), 50);
+          observer.unobserve(entry.target);
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll(
+      '.section-header, .experience-card, .education-record, .skills-group, .network-container, .project-card'
+    ).forEach(el => {
+      el.classList.add('reveal');
+      el.addEventListener('transitionend', e => {
+        if (e.target === el && e.propertyName === 'opacity') {
+          el.classList.remove('reveal', 'is-visible');
         }
       });
+      revealObserver.observe(el);
     });
-  });
-
-  // ==========================================================================
-  // Intersection Observer for Scroll Animations
-  // ==========================================================================
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px',
-    threshold: 0.1
-  };
-
-  const animateOnScroll = (entries, observer) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-        observer.unobserve(entry.target);
-      }
-    });
-  };
-
-  const scrollObserver = new IntersectionObserver(animateOnScroll, observerOptions);
-
-  // Observe skills groups and project cards
-  document.querySelectorAll('.skills-group, .project-card').forEach(el => {
-    scrollObserver.observe(el);
-  });
-
-  // ==========================================================================
-  // Smooth Scroll for Anchor Links
-  // ==========================================================================
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute('href'));
-      if (target) {
-        target.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-      }
-    });
-  });
+  }
 
   // ==========================================================================
   // Grid Background Mouse Interaction (Subtle)
   // ==========================================================================
   const gridBg = document.querySelector('.grid-bg');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const canFollowPointer = () => finePointer.matches && !reducedMotion.matches;
 
   document.addEventListener('mousemove', (e) => {
+    if (!canFollowPointer()) {
+      gridBg.style.transform = '';
+      return;
+    }
+
     const x = e.clientX / window.innerWidth;
     const y = e.clientY / window.innerHeight;
 
@@ -156,57 +234,24 @@
     gridBg.style.transform = `translate(${x * 10 - 5}px, ${y * 10 - 5}px)`;
   });
 
-  // ==========================================================================
-  // Card Tilt Effect (Subtle)
-  // ==========================================================================
-  projectCards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      const rotateX = (y - centerY) / 20;
-      const rotateY = (centerX - x) / 20;
-
-      card.style.transform = `translateY(-4px) perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'translateY(0) perspective(1000px) rotateX(0) rotateY(0)';
-    });
+  // Settle at once if reduced motion is switched on.
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) gridBg.style.transform = '';
   });
 
   // ==========================================================================
-  // Chip Stagger Animation on Scroll
+  // Card Tilt (Subtle)
   // ==========================================================================
-  const chips = document.querySelectorAll('.chip');
+  const maxTilt = 3; // degrees, at the edge of a card
 
-  const chipObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const chipsInGroup = entry.target.querySelectorAll('.chip');
-        chipsInGroup.forEach((chip, index) => {
-          setTimeout(() => {
-            chip.style.opacity = '1';
-            chip.style.transform = 'translateY(0)';
-          }, index * 50);
-        });
-        chipObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.2 });
-
-  document.querySelectorAll('.skills-chips').forEach(group => {
-    const chips = group.querySelectorAll('.chip');
-    chips.forEach(chip => {
-      chip.style.opacity = '0';
-      chip.style.transform = 'translateY(10px)';
-      chip.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-    });
-    chipObserver.observe(group);
+  grid.addEventListener('mousemove', e => {
+    const card = e.target.closest('.project-card');
+    if (!card || !canFollowPointer()) return;
+    const box = card.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width * 2 - 1;
+    const y = (e.clientY - box.top) / box.height * 2 - 1;
+    card.style.setProperty('--tilt-x', `${(y * maxTilt).toFixed(2)}deg`);
+    card.style.setProperty('--tilt-y', `${(-x * maxTilt).toFixed(2)}deg`);
   });
 
   // ==========================================================================

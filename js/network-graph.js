@@ -24,6 +24,7 @@
     { id: 'solidity', name: 'Solidity', type: 'language' },
     { id: 'ocaml', name: 'OCaml', type: 'language' },
     { id: 'x86asm', name: 'x86-64 ASM', type: 'language' },
+    { id: 'rust', name: 'Rust', type: 'language' },
 
     // Frameworks & Libraries
     { id: 'react', name: 'React', type: 'framework' },
@@ -42,6 +43,9 @@
     { id: 'tailwind', name: 'Tailwind', type: 'framework' },
     { id: 'p5js', name: 'p5.js', type: 'framework' },
     { id: 'directx', name: 'DirectX', type: 'framework' },
+    { id: 'tauri', name: 'Tauri', type: 'framework' },
+    { id: 'dioxus', name: 'Dioxus', type: 'framework' },
+    { id: 'axum', name: 'axum', type: 'framework' },
 
     // AI/ML
     { id: 'pytorch', name: 'PyTorch', type: 'ai' },
@@ -63,6 +67,7 @@
     { id: 'cloudflare', name: 'Cloudflare', type: 'devops' },
     { id: 'menhir', name: 'Menhir', type: 'devops' },
     { id: 'dune', name: 'Dune', type: 'devops' },
+    { id: 'convex', name: 'Convex', type: 'devops' },
 
     // Web3
     { id: 'ethersjs', name: 'ethers.js', type: 'web3' },
@@ -70,117 +75,12 @@
     { id: 'openzeppelin', name: 'OpenZeppelin', type: 'web3' },
   ];
 
-  // Projects with their tech stack (comprehensive from research)
-  const projects = [
-    {
-      id: 'naive-framework',
-      name: 'Naive-Framework',
-      url: 'https://github.com/NTUT-RL-Lab/Naive-Framework',
-      skills: ['python', 'diengine', 'pytorch', 'gymnasium']
-    },
-    {
-      id: 'mahjongai',
-      name: 'MahjongAI',
-      url: 'https://github.com/Error0229/MahjongAI2022',
-      skills: ['python', 'tensorflow', 'keras']
-    },
-    {
-      id: 'coviev2',
-      name: 'CovieV2',
-      url: 'https://github.com/Error0229/CovieV2',
-      skills: ['python', 'bert', 'huggingface', 'flair', 'honojs', 'cloudflare']
-    },
-    {
-      id: 'clipper',
-      name: 'clipper',
-      url: 'https://github.com/Error0229/clipper',
-      skills: ['solidity', 'svelte', 'sveltekit', 'hardhat', 'web3js', 'openzeppelin']
-    },
-    {
-      id: 'pepecard',
-      name: 'PepeCard',
-      url: 'https://github.com/Error0229/PepeCard',
-      skills: ['nextjs', 'react', 'solidity', 'typescript', 'radixui', 'tailwind', 'ethersjs']
-    },
-    {
-      id: 'twp',
-      name: 'twp',
-      url: 'https://github.com/jykuo-love-shiritori/twp',
-      skills: ['go', 'echo', 'react', 'postgresql', 'docker', 'minio']
-    },
-    {
-      id: 'covie',
-      name: 'Covie',
-      url: 'https://github.com/Error0229/Covie',
-      skills: ['python', 'vue']
-    },
-    {
-      id: 'orapa',
-      name: 'orapa-mine',
-      url: 'https://github.com/Error0229/orapa-mine',
-      skills: ['python', 'fastapi', 'react', 'tamagui', 'postgresql', 'websocket']
-    },
-    {
-      id: 'eversnow',
-      name: 'EverSnow',
-      url: 'https://github.com/Error0229/EverSnow',
-      skills: ['csharp', 'unity', 'mongodb']
-    },
-    {
-      id: 'esdialog',
-      name: 'ESDialogEditor',
-      url: 'https://github.com/Error0229/ESDialogEditor',
-      skills: ['nextjs', 'typescript', 'radixui', 'tailwind']
-    },
-    {
-      id: 'lcrpg',
-      name: 'LCRPG',
-      url: 'https://github.com/Error0229/LCRPG',
-      skills: ['csharp', 'unity']
-    },
-    {
-      id: 'vampire',
-      name: 'Vampire-Survivors',
-      url: 'https://github.com/Error0229/Vampire-Survivors-KEKW',
-      skills: ['cpp', 'directx']
-    },
-    {
-      id: 'csf',
-      name: 'cs-f',
-      url: 'https://github.com/Error0229/cs-f',
-      skills: ['csharp', 'dotnet']
-    },
-    {
-      id: 'pulsar',
-      name: 'Pulsar',
-      url: 'https://github.com/Error0229/Pulsar',
-      skills: ['csharp', 'dotnet']
-    },
-    {
-      id: 'b1ack',
-      name: 'B1ack',
-      url: 'https://github.com/Error0229/B1ack',
-      skills: ['javascript']
-    },
-    {
-      id: 'compo',
-      name: 'Compo',
-      url: 'https://github.com/Error0229/Compo',
-      skills: ['ocaml', 'x86asm', 'menhir', 'dune']
-    },
-    {
-      id: 'p5077',
-      name: 'P5077',
-      url: 'https://github.com/Error0229/P5077',
-      skills: ['javascript', 'p5js']
-    },
-    {
-      id: 'powerpoint2077',
-      name: 'PowerPoint2077',
-      url: 'https://github.com/Error0229/PowerPoint2077',
-      skills: ['csharp', 'dotnet', 'winforms']
-    }
-  ];
+  const projects = window.PROJECTS.map(project => ({
+    id: project.id,
+    name: project.shortName || project.name,
+    url: project.source,
+    skills: project.graph
+  }));
 
   // ==========================================================================
   // Color Scheme - Clean, consistent palette
@@ -247,287 +147,364 @@
   }
 
   // ==========================================================================
+  // Layout
+  // ==========================================================================
+
+  const CHAR_WIDTH = 7.3;   // IBM Plex Mono at 12px, rounded up
+  const NODE_HEIGHT = 26;
+  const NODE_GAP = 10;
+  const DOT_OFFSET = 9;     // Project dot, measured from the node's left edge
+  const MIN_WIDTH = 900;    // Narrower screens scroll the graph sideways
+  const HEIGHT = 640;
+  const EDGE = 12;
+
+  function sizeNodes(nodes) {
+    nodes.forEach(d => {
+      const text = d.name.length * CHAR_WIDTH;
+      d.w = d.nodeType === 'skill' ? Math.max(48, text + 16) : text + 28;
+    });
+  }
+
+  // Pushes overlapping labels apart along whichever axis needs the smaller
+  // move, then keeps them inside the canvas. Returns true when nothing moved.
+  function separate(nodes, width) {
+    let settled = true;
+
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i];
+        const b = nodes[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const overlapX = (a.w + b.w) / 2 + NODE_GAP - Math.abs(dx);
+        const overlapY = NODE_HEIGHT + NODE_GAP - Math.abs(dy);
+
+        if (overlapX <= 0.5 || overlapY <= 0.5) continue;
+        settled = false;
+
+        const axis = overlapX < overlapY ? 'x' : 'y';
+        const push = (axis === 'x' ? overlapX * (dx < 0 ? -1 : 1) : overlapY * (dy < 0 ? -1 : 1)) / 2;
+        // A node being dragged stays under the pointer.
+        if (a.fx == null) a[axis] -= b.fx == null ? push : push * 2;
+        if (b.fx == null) b[axis] += a.fx == null ? push : push * 2;
+      }
+    }
+
+    nodes.forEach(d => {
+      d.x = Math.max(d.w / 2 + EDGE, Math.min(width - d.w / 2 - EDGE, d.x));
+      d.y = Math.max(NODE_HEIGHT / 2 + EDGE, Math.min(HEIGHT - NODE_HEIGHT / 2 - EDGE, d.y));
+    });
+
+    return settled;
+  }
+
+  // ==========================================================================
   // Initialize D3 Force Graph
   // ==========================================================================
+
+  const canHover = window.matchMedia('(hover: hover)');
+  let simulation = null;
 
   function initGraph() {
     const container = document.getElementById('network-graph');
     if (!container) return;
 
-    // Clear any existing content
-    container.innerHTML = '';
-
-    // Get container dimensions
-    const rect = container.getBoundingClientRect();
-    const width = rect.width || 900;
-    const height = Math.max(550, Math.min(650, window.innerHeight * 0.65));
-
-    // Build graph data
-    const { nodes, links } = buildGraph();
-
-    // Create SVG
-    const svg = d3.select('#network-graph')
-      .append('svg')
-      .attr('width', '100%')
-      .attr('height', height)
-      .attr('viewBox', `0 0 ${width} ${height}`)
-      .attr('preserveAspectRatio', 'xMidYMid meet');
-
-    // Add defs for glow filter
-    const defs = svg.append('defs');
-
-    const filter = defs.append('filter')
-      .attr('id', 'glow')
-      .attr('x', '-50%')
-      .attr('y', '-50%')
-      .attr('width', '200%')
-      .attr('height', '200%');
-
-    filter.append('feGaussianBlur')
-      .attr('stdDeviation', '2.5')
-      .attr('result', 'coloredBlur');
-
-    const feMerge = filter.append('feMerge');
-    feMerge.append('feMergeNode').attr('in', 'coloredBlur');
-    feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
-
-    // Create force simulation
-    const simulation = d3.forceSimulation(nodes)
-      .force('link', d3.forceLink(links)
-        .id(d => d.id)
-        .distance(80)
-        .strength(0.4))
-      .force('charge', d3.forceManyBody()
-        .strength(d => d.nodeType === 'skill' ? -300 : -200))
-      .force('center', d3.forceCenter(width / 2, height / 2))
-      .force('collision', d3.forceCollide()
-        .radius(d => d.nodeType === 'skill' ? 35 : 30))
-      .force('x', d3.forceX(width / 2).strength(0.05))
-      .force('y', d3.forceY(height / 2).strength(0.05));
-
-    // Create container groups
-    const linkGroup = svg.append('g').attr('class', 'links');
-    const nodeGroup = svg.append('g').attr('class', 'nodes');
-
-    // Draw links
-    const link = linkGroup.selectAll('line')
-      .data(links)
-      .enter()
-      .append('line')
-      .attr('class', 'graph-link')
-      .attr('stroke', 'rgba(96, 165, 250, 0.25)')
-      .attr('stroke-width', 1);
-
-    // Draw nodes
-    const node = nodeGroup.selectAll('g')
-      .data(nodes)
-      .enter()
-      .append('g')
-      .attr('class', d => `graph-node graph-node--${d.nodeType}`)
-      .style('cursor', d => d.nodeType === 'project' ? 'pointer' : 'grab')
-      .call(d3.drag()
-        .on('start', dragstarted)
-        .on('drag', dragged)
-        .on('end', dragended));
-
-    // Skill nodes - rounded rectangle
-    node.filter(d => d.nodeType === 'skill')
-      .append('rect')
-      .attr('width', 60)
-      .attr('height', 24)
-      .attr('x', -30)
-      .attr('y', -12)
-      .attr('rx', 4)
-      .attr('ry', 4)
-      .attr('fill', 'rgba(10, 15, 20, 0.9)')
-      .attr('stroke', d => d.color)
-      .attr('stroke-width', 1.5);
-
-    // Project nodes - circle
-    node.filter(d => d.nodeType === 'project')
-      .append('circle')
-      .attr('r', 6)
-      .attr('fill', d => d.color)
-      .attr('stroke', 'rgba(10, 15, 20, 0.8)')
-      .attr('stroke-width', 1);
-
-    // Skill labels (inside node)
-    node.filter(d => d.nodeType === 'skill')
-      .append('text')
-      .attr('class', 'node-label')
-      .attr('dy', 4)
-      .attr('text-anchor', 'middle')
-      .attr('fill', d => d.color)
-      .attr('font-size', '9px')
-      .attr('font-family', "'IBM Plex Mono', monospace")
-      .attr('font-weight', '500')
-      .text(d => d.name);
-
-    // Project labels (outside node)
-    node.filter(d => d.nodeType === 'project')
-      .append('text')
-      .attr('class', 'node-label project-label')
-      .attr('dx', 10)
-      .attr('dy', 3)
-      .attr('text-anchor', 'start')
-      .attr('fill', 'rgba(240, 246, 252, 0.7)')
-      .attr('font-size', '8px')
-      .attr('font-family', "'IBM Plex Mono', monospace")
-      .attr('font-weight', '400')
-      .text(d => d.name);
-
-    // ==========================================================================
-    // Interactions
-    // ==========================================================================
-
-    node.on('mouseenter', function(event, d) {
-      const connectedIds = new Set();
-      connectedIds.add(d.id);
-
-      links.forEach(l => {
-        const sourceId = typeof l.source === 'object' ? l.source.id : l.source;
-        const targetId = typeof l.target === 'object' ? l.target.id : l.target;
-
-        if (sourceId === d.id) connectedIds.add(targetId);
-        if (targetId === d.id) connectedIds.add(sourceId);
-      });
-
-      // Dim unconnected nodes
-      node.style('opacity', n => connectedIds.has(n.id) ? 1 : 0.15);
-
-      // Highlight connected links
-      link
-        .attr('stroke', l => {
-          const sourceId = typeof l.source === 'object' ? l.source.id : l.source;
-          const targetId = typeof l.target === 'object' ? l.target.id : l.target;
-          if (sourceId === d.id || targetId === d.id) {
-            // Get the skill color for the link
-            const skillNode = nodes.find(n => n.id === (sourceId === d.id ? targetId : sourceId) && n.nodeType === 'skill');
-            return skillNode ? skillNode.color : 'rgba(0, 217, 255, 0.8)';
-          }
-          return 'rgba(96, 165, 250, 0.1)';
-        })
-        .attr('stroke-width', l => {
-          const sourceId = typeof l.source === 'object' ? l.source.id : l.source;
-          const targetId = typeof l.target === 'object' ? l.target.id : l.target;
-          return (sourceId === d.id || targetId === d.id) ? 2 : 1;
-        });
-
-      showTooltip(event, d, connectedIds, nodes);
-    });
-
-    node.on('mouseleave', function() {
-      node.style('opacity', 1);
-      link
-        .attr('stroke', 'rgba(96, 165, 250, 0.25)')
-        .attr('stroke-width', 1);
-      hideTooltip();
-    });
-
-    // Click to open project URL
-    node.filter(d => d.nodeType === 'project')
-      .on('click', function(event, d) {
-        if (d.url) {
-          window.open(d.url, '_blank', 'noopener');
-        }
-      });
-
-    // ==========================================================================
-    // Drag Handlers
-    // ==========================================================================
-
-    function dragstarted(event, d) {
-      if (!event.active) simulation.alphaTarget(0.3).restart();
-      d.fx = d.x;
-      d.fy = d.y;
+    if (typeof d3 === 'undefined') {
+      container.innerHTML = '<p class="graph-message">The graph could not be loaded. All projects are listed below.</p>';
+      return;
     }
 
-    function dragged(event, d) {
-      d.fx = event.x;
-      d.fy = event.y;
-    }
+    let drawnWidth = 0;
+    const draw = () => {
+      const width = Math.max(MIN_WIDTH, container.clientWidth);
+      if (width === drawnWidth) return;
+      drawnWidth = width;
+      drawGraph(container, width);
+      container.scrollLeft = (container.scrollWidth - container.clientWidth) / 2;
+    };
 
-    function dragended(event, d) {
-      if (!event.active) simulation.alphaTarget(0);
-      d.fx = null;
-      d.fy = null;
-    }
-
-    // ==========================================================================
-    // Simulation Tick
-    // ==========================================================================
-
-    simulation.on('tick', () => {
-      nodes.forEach(d => {
-        const padding = 40;
-        d.x = Math.max(padding, Math.min(width - padding, d.x));
-        d.y = Math.max(padding, Math.min(height - padding, d.y));
-      });
-
-      link
-        .attr('x1', d => d.source.x)
-        .attr('y1', d => d.source.y)
-        .attr('x2', d => d.target.x)
-        .attr('y2', d => d.target.y);
-
-      node.attr('transform', d => `translate(${d.x},${d.y})`);
-    });
-
-    // ==========================================================================
-    // Tooltip
-    // ==========================================================================
-
-    let tooltip = d3.select('#network-graph')
-      .append('div')
-      .attr('class', 'graph-tooltip')
-      .style('opacity', 0);
-
-    function showTooltip(event, d, connectedIds, allNodes) {
-      let content = '';
-
-      if (d.nodeType === 'skill') {
-        const connectedProjects = allNodes.filter(n =>
-          n.nodeType === 'project' && connectedIds.has(n.id) && n.id !== d.id
-        );
-        content = `<strong>${d.name}</strong><br><span class="tooltip-sub">${connectedProjects.length} project${connectedProjects.length !== 1 ? 's' : ''}</span>`;
-      } else {
-        const connectedSkills = allNodes.filter(n =>
-          n.nodeType === 'skill' && connectedIds.has(n.id)
-        ).map(n => n.name);
-        content = `<strong>${d.name}</strong><br><span class="tooltip-sub">${connectedSkills.join(', ')}</span><br><span class="tooltip-action">Click to open GitHub</span>`;
-      }
-
-      const containerRect = container.getBoundingClientRect();
-      const tooltipX = Math.min(event.offsetX + 15, containerRect.width - 180);
-      const tooltipY = event.offsetY - 10;
-
-      tooltip
-        .html(content)
-        .style('left', tooltipX + 'px')
-        .style('top', tooltipY + 'px')
-        .style('opacity', 1);
-    }
-
-    function hideTooltip() {
-      tooltip.style('opacity', 0);
-    }
-
-    // ==========================================================================
-    // Resize Handler
-    // ==========================================================================
+    draw();
 
     let resizeTimeout;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(() => {
-        const newRect = container.getBoundingClientRect();
-        const newWidth = newRect.width || 900;
-        svg.attr('viewBox', `0 0 ${newWidth} ${height}`);
-        simulation.force('center', d3.forceCenter(newWidth / 2, height / 2));
-        simulation.force('x', d3.forceX(newWidth / 2).strength(0.05));
-        simulation.alpha(0.3).restart();
-      }, 250);
+      resizeTimeout = setTimeout(draw, 250);
     });
+  }
+
+  function drawGraph(container, width) {
+    if (simulation) simulation.stop();
+    container.innerHTML = '';
+
+    const { nodes, links } = buildGraph();
+    sizeNodes(nodes);
+
+    simulation = d3.forceSimulation(nodes)
+      .force('link', d3.forceLink(links).id(d => d.id).distance(90).strength(0.4))
+      .force('charge', d3.forceManyBody().strength(-320))
+      .force('x', d3.forceX(width / 2).strength(0.05))
+      .force('y', d3.forceY(HEIGHT / 2).strength(0.12))
+      .stop();
+
+    // Settle the layout before the first paint, so nothing drifts into place.
+    nodes.forEach(d => {
+      d.x += width / 2;
+      d.y += HEIGHT / 2;
+    });
+    for (let i = 0; i < 300; i++) {
+      simulation.tick();
+      separate(nodes, width);
+    }
+    for (let i = 0; i < 300 && !separate(nodes, width); i++);
+
+    const svg = d3.select(container)
+      .append('svg')
+      .attr('width', width)
+      .attr('height', HEIGHT);
+
+    const link = svg.append('g')
+      .selectAll('line')
+      .data(links)
+      .join('line')
+      .attr('class', 'graph-link')
+      .attr('aria-hidden', 'true');
+
+    const relatedTo = d => links
+      .filter(l => l.source === d || l.target === d)
+      .map(l => l.source === d ? l.target : l.source);
+
+    // Projects are real links. The graph is a single tab stop; arrow keys move
+    // on from there.
+    const node = svg.append('g')
+      .selectAll('.graph-node')
+      .data(nodes)
+      .join(enter => enter.append(d =>
+        document.createElementNS('http://www.w3.org/2000/svg', d.url ? 'a' : 'g')))
+      .attr('class', d => `graph-node graph-node--${d.nodeType}`)
+      .attr('tabindex', (d, i) => i === 0 ? 0 : -1)
+      .attr('role', d => d.url ? null : 'img')
+      .attr('aria-label', d =>
+        `${d.name}, ${d.url ? 'uses' : 'used by'} ${relatedTo(d).map(n => n.name).join(', ')}`);
+
+    node.filter(d => d.url)
+      .attr('href', d => d.url)
+      .attr('target', '_blank')
+      .attr('rel', 'noopener');
+
+    node.append('rect')
+      .attr('class', d => d.nodeType === 'project' ? 'graph-hit' : null)
+      .attr('x', d => -d.w / 2)
+      .attr('y', -NODE_HEIGHT / 2)
+      .attr('width', d => d.w)
+      .attr('height', NODE_HEIGHT)
+      .attr('rx', 4)
+      .attr('stroke', d => d.nodeType === 'skill' ? d.color : null);
+
+    // Covers the name only, so links still reach the dot.
+    const project = node.filter(d => d.nodeType === 'project');
+
+    project.append('rect')
+      .attr('x', d => -d.w / 2 + DOT_OFFSET + 7)
+      .attr('y', -8)
+      .attr('width', d => d.w - DOT_OFFSET - 9)
+      .attr('height', 16);
+
+    project.append('circle')
+      .attr('cx', d => -d.w / 2 + DOT_OFFSET)
+      .attr('r', 5);
+
+    node.append('text')
+      .attr('x', d => d.nodeType === 'skill' ? 0 : -d.w / 2 + DOT_OFFSET + 11)
+      .attr('dy', '0.35em')
+      .attr('text-anchor', d => d.nodeType === 'skill' ? 'middle' : 'start')
+      .attr('fill', d => d.nodeType === 'skill' ? d.color : null)
+      .text(d => d.name);
+
+    function position() {
+      // Links always run from a project to a skill.
+      link
+        .attr('x1', d => d.source.x - d.source.w / 2 + DOT_OFFSET)
+        .attr('y1', d => d.source.y)
+        .attr('x2', d => d.target.x)
+        .attr('y2', d => d.target.y);
+      node.attr('transform', d => `translate(${d.x},${d.y})`);
+    }
+
+    position();
+    simulation.on('tick', () => {
+      separate(nodes, width);
+      position();
+    });
+
+    // ==========================================================================
+    // Highlight and tooltip
+    // ==========================================================================
+
+    const tooltip = d3.select(container).append('div').attr('class', 'graph-tooltip');
+    let active = null;
+
+    // Tries each side of the node and keeps the one hiding least of what is lit.
+    function placeTooltip(tip, d, lit) {
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      const minX = container.scrollLeft + 8;
+      const maxX = container.scrollLeft + container.clientWidth - w - 8;
+      const x = [d.x - d.w / 2 - w - 8, d.x - w / 2, d.x + d.w / 2 + 8];
+      const y = [d.y - NODE_HEIGHT / 2 - h - 8, d.y - h / 2, d.y + NODE_HEIGHT / 2 + 8];
+      let best = null;
+
+      y.forEach((rawTop, row) => x.forEach((rawLeft, column) => {
+        if (row === 1 && column === 1) return;
+        const left = Math.max(minX, Math.min(maxX, rawLeft));
+        const top = Math.max(8, Math.min(HEIGHT - h - 8, rawTop));
+        let hidden = 0;
+        lit.forEach(n => {
+          const overX = Math.min(left + w, n.x + n.w / 2) - Math.max(left, n.x - n.w / 2);
+          const overY = Math.min(top + h, n.y + NODE_HEIGHT / 2) - Math.max(top, n.y - NODE_HEIGHT / 2);
+          // Covering the node itself would block the pointer's target.
+          if (overX > 0 && overY > 0) hidden += overX * overY * (n === d ? 10 : 1);
+        });
+        if (!best || hidden < best.hidden) best = { left, top, hidden };
+      }));
+
+      return best;
+    }
+
+    function activate(d, fromKeyboard = false) {
+      active = d;
+      const linked = links.filter(l => l.source === d || l.target === d);
+      const related = relatedTo(d);
+      const lit = new Set([d, ...related]);
+
+      svg.classed('has-active', true);
+      node
+        .classed('is-linked', n => lit.has(n))
+        .classed('is-active', n => n === d);
+      link
+        .classed('is-linked', l => linked.includes(l))
+        .style('stroke', l => linked.includes(l) ? l.target.color : null);
+
+      // Only spell the connections out when some may be scrolled out of view.
+      const allInView = container.clientWidth >= width;
+      const detail = d.nodeType === 'skill'
+        ? `${related.length} project${related.length === 1 ? '' : 's'}`
+        : allInView ? '' : related.map(n => n.name).join(', ');
+      const action = d.nodeType === 'project'
+        ? `<span class="tooltip-action">${canHover.matches || fromKeyboard ? 'Open on GitHub' : 'Tap again to open GitHub'}</span>`
+        : '';
+      tooltip.html(`<strong>${d.name}</strong>${detail}${action}`);
+
+      const { left, top } = placeTooltip(tooltip.node(), d, lit);
+      tooltip
+        .style('transform', `translate(${left}px, ${top}px)`)
+        .classed('is-visible', true);
+    }
+
+    function deactivate() {
+      active = null;
+      svg.classed('has-active', false);
+      node.classed('is-linked', false).classed('is-active', false);
+      link.classed('is-linked', false).style('stroke', null);
+      tooltip.classed('is-visible', false);
+    }
+
+    // When the pointer leaves, fall back to the node the keyboard is on.
+    function restoreFocused() {
+      const focused = node.filter(function () {
+        return this.matches(':focus-visible');
+      });
+      if (focused.empty()) deactivate();
+      else activate(focused.datum(), true);
+    }
+
+    let dragging = false;
+
+    node
+      .on('mouseenter', (event, d) => {
+        if (canHover.matches && !dragging) activate(d);
+      })
+      .on('mouseleave', () => {
+        if (canHover.matches && !dragging) restoreFocused();
+      })
+      .on('click', (event, d) => {
+        event.stopPropagation();
+        // Without hover, the first tap highlights and the second follows the link.
+        if (!canHover.matches && active !== d) {
+          event.preventDefault();
+          activate(d);
+        }
+      });
+
+    svg.on('click', deactivate);
+
+    // ==========================================================================
+    // Keyboard
+    // ==========================================================================
+
+    const directions = {
+      ArrowLeft: ['x', 'y', -1],
+      ArrowRight: ['x', 'y', 1],
+      ArrowUp: ['y', 'x', -1],
+      ArrowDown: ['y', 'x', 1]
+    };
+
+    // The closest node that way, preferring ones roughly in line.
+    function neighbour(d, key) {
+      const [along, across, sign] = directions[key];
+      const distance = n => (n[along] - d[along]) * sign + 2 * Math.abs(n[across] - d[across]);
+      return nodes
+        .filter(n => (n[along] - d[along]) * sign > 1)
+        .sort((a, b) => distance(a) - distance(b))[0];
+    }
+
+    node
+      .on('focus', function (event, d) {
+        node.attr('tabindex', n => n === d ? 0 : -1);
+        if (!this.matches(':focus-visible')) return;
+        container.scrollLeft = d.x - container.clientWidth / 2;
+        activate(d, true);
+      })
+      .on('blur', (event, d) => {
+        if (active === d && !dragging) deactivate();
+      })
+      .on('keydown', (event, d) => {
+        // Opening from the keyboard never needs the second tap.
+        if (event.key === 'Enter') active = d;
+        if (!directions[event.key]) return;
+        event.preventDefault();
+        const next = neighbour(d, event.key);
+        if (!next) return;
+        node.filter(n => n === next).node().focus();
+      });
+
+    // ==========================================================================
+    // Dragging (mouse only, so touch can scroll the page and the graph)
+    // ==========================================================================
+
+    node.call(d3.drag()
+      .touchable(false)
+      .on('start', (event, d) => {
+        d.fx = d.x;
+        d.fy = d.y;
+      })
+      .on('drag', (event, d) => {
+        if (!dragging) {
+          dragging = true;
+          tooltip.classed('is-visible', false);
+          simulation.alphaTarget(0.1).restart();
+        }
+        d.fx = event.x;
+        d.fy = event.y;
+      })
+      .on('end', (event, d) => {
+        d.fx = null;
+        d.fy = null;
+        if (dragging) {
+          dragging = false;
+          simulation.alphaTarget(0);
+          restoreFocused();
+        }
+      }));
   }
 
   // ==========================================================================
